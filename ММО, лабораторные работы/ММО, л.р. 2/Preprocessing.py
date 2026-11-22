@@ -10,7 +10,7 @@ from matminer.featurizers.composition import ElementProperty, Meredig
 
 
 
-def loading_data(path, compounds_range, properties_range, modification = None):
+def loading_data(path, compounds_range, properties_range, variant, modification = None):
     compounds  = pd.read_excel(path, usecols=compounds_range)
     compounds  = compounds.values.tolist()
     compounds  = np.array(compounds)
@@ -24,7 +24,7 @@ def loading_data(path, compounds_range, properties_range, modification = None):
         compounds_names = pd.read_excel(path, nrows=0, usecols=compounds_range)
         compounds_names = compounds_names.columns.tolist()
 
-        compositions = atomic_fractions(compounds, compounds_names)
+        compositions = atomic_fractions(compounds, compounds_names, variant)
 
         if modification == "magpie":
             feat = ElementProperty.from_preset(preset_name="magpie", impute_nan=True)
@@ -47,15 +47,20 @@ def loading_data(path, compounds_range, properties_range, modification = None):
 
 
 
-def atomic_fractions(compounds, compounds_names):
+def atomic_fractions(compounds, compounds_names, variant):
     result = []
 
     for compound in compounds:
         modified = []
         for i in range(len(compound)):
-            modified.append(compound[i] / float(Element(compounds_names[i]).atomic_mass))
+            if variant == 1:
+                value = compound[i]
+            else:
+                value = compound[i] * 100
 
-        total       = sum(modified)
+            modified.append(value / float(Element(compounds_names[i]).atomic_mass))
+
+        total = sum(modified)
 
         composition = {}
         for i in range(len(modified)):
