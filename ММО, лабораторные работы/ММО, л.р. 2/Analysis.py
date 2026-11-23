@@ -49,3 +49,11 @@ def schedule(scores, properties_names = None):
 
     plt.tight_layout()
     plt.show()
+
+
+
+def comparison(r_scores, properties_names):
+    print(f"{"Метод":<15} | {" | ".join(f"{i:<10}" for i in properties_names)} | Среднее")
+    print("-" * 135)
+    for i in range(len(method_names)):
+        print(f"{method_names[i]:<15} | {" | ".join(f"{j:>10.2f}" for j in r_scores[i])} | {np.mean(r_scores[i]):>10.2f}")

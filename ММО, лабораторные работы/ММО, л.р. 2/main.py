@@ -17,7 +17,7 @@ else:
 
 
 
-X_train, X_test, y_train, y_test = loading_data(path, compounds_range, properties_range)
+X_train, X_test, y_train, y_test = loading_data(path, compounds_range, properties_range, variant)
 
 properties_names = pd.read_excel(path, nrows=0, usecols=properties_range)
 properties_names = properties_names.columns.tolist()
