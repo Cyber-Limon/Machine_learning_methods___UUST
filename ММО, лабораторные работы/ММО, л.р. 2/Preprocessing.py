@@ -34,8 +34,8 @@ def loading_data(path, compounds_range, properties_range, variant, modification 
         feat.set_n_jobs(1)
         modifications = feat.featurize_many(compositions, ignore_errors=True)
 
-        compounds = np.array(modifications)
-        #compounds = np.hstack([compounds, modifications])
+        #compounds = np.array(modifications)
+        compounds = np.hstack([compounds, modifications])
 
 
     X_train, X_test, y_train, y_test = train_test_split(

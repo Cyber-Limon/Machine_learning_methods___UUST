@@ -5,17 +5,21 @@ from Methods import method_names
 
 
 
+metrics_names = ["R^2", "MAE", "RMSE"]
+
+
+
 def metrics(scores, properties_names = None):
     if properties_names is None:
         print(f"{"Метод":<15} | {"R^2":<30} | {"MAE":<30} | {"RMSE":<30} ")
         print("-" * 130)
         for i in range(len(method_names)):
-            print(f"{method_names[i]:<15} | {scores[i][0]:>30} | {scores[i][1]:>30} | {scores[i][2]:>30}")
+            print(f"{method_names[i]:<15} | {scores[i][0]:>30.2f} | {scores[i][1]:>30.2f} | {scores[i][2]:>30.2f}")
     else:
         print(f"{"Свойство":<25} | {"R^2":<30} | {"MAE":<30} | {"RMSE":<30} ")
         print("-" * 130)
         for i in range(len(properties_names)):
-            print(f"{properties_names[i]:<25} | {scores[0][i]:>30} | {scores[1][i]:>30} | {scores[2][i]:>30}")
+            print(f"{properties_names[i]:<25} | {scores[0][i]:>30.2f} | {scores[1][i]:>30.2f} | {scores[2][i]:>30.2f}")
 
 
 
@@ -52,8 +56,10 @@ def schedule(scores, properties_names = None):
 
 
 
-def comparison(r_scores, properties_names):
-    print(f"{"Метод":<15} | {" | ".join(f"{i:<10}" for i in properties_names)} | Среднее")
-    print("-" * 135)
-    for i in range(len(method_names)):
-        print(f"{method_names[i]:<15} | {" | ".join(f"{j:>10.2f}" for j in r_scores[i])} | {np.mean(r_scores[i]):>10.2f}")
+def comparison(scores, properties_names):
+    for metric in (range(len(scores[0]))):
+        print(f"{f"Метод / {metrics_names[metric]}":<15} | {" | ".join(f"{i:<10}" for i in properties_names)} | Среднее")
+        print("-" * 135)
+        for i in range(len(method_names)):
+            print(f"{method_names[i]:<15} | {" | ".join(f"{j:>10.2f}" for j in scores[i][metric])} | {np.mean(scores[i][metric]):>10.2f}")
+        print()

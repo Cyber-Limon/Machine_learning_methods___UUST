@@ -104,7 +104,7 @@ def method_ExtraTrees(X_train, X_test, y_train, y_test):
 def method_GaussianProcess(X_train, X_test, y_train, y_test):
     from sklearn.gaussian_process import GaussianProcessRegressor
 
-    model = GaussianProcessRegressor()
+    model = GaussianProcessRegressor(normalize_y=True)
 
     return model_evaluation(model, X_train, X_test, y_train, y_test)
 
@@ -127,6 +127,7 @@ def method_CatBoost(X_train, X_test, y_train, y_test, loss_function='MultiRMSE')
 
 
 def model_evaluation(model, X_train, X_test, y_train, y_test):
+    """
     model.fit(X_train, y_train)
     y_pred = model.predict(X_test)
 
@@ -134,7 +135,6 @@ def model_evaluation(model, X_train, X_test, y_train, y_test):
     score.append(r2_score(y_test, y_pred))
     score.append(mean_absolute_error(y_test, y_pred))
     score.append(mean_squared_error(y_test, y_pred) ** 0.5)
-
     """
     scoring = {
         'r2': 'r2',
@@ -142,13 +142,12 @@ def model_evaluation(model, X_train, X_test, y_train, y_test):
         'rmse': 'neg_root_mean_squared_error',
     }
 
-    res   = cross_validate(model, X_train, y_train, cv=5, scoring=scoring)
+    res   = cross_validate(model, np.concatenate((X_train, X_test)), np.concatenate((y_train, y_test)), cv=10, scoring=scoring)
     score = [
         np.mean(res['test_r2']),
         -np.mean(res['test_mae']),
         -np.mean(res['test_rmse']),
     ]
-    """
 
     return score
 
