@@ -9,7 +9,7 @@ metrics_names = ["R^2", "MAE", "RMSE"]
 
 
 
-def metrics(scores, properties_names = None):
+def metrics(scores, properties_names=None):
     if properties_names is None:
         print(f"{"Метод":<15} | {"R^2":<30} | {"MAE":<30} | {"RMSE":<30} ")
         print("-" * 130)
@@ -23,7 +23,7 @@ def metrics(scores, properties_names = None):
 
 
 
-def schedule(scores, properties_names = None):
+def schedule(scores, properties_names=None):
     data = np.array(scores)
 
     if properties_names is None:

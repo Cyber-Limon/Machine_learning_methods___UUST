@@ -1,8 +1,10 @@
 import numpy as np
 
-from Preprocessing           import normalization, cleaning, augmentation
+from sklearn.base            import clone
 from sklearn.metrics         import r2_score, mean_absolute_error, mean_squared_error
-from sklearn.model_selection import cross_validate
+from sklearn.model_selection import KFold
+
+from Preprocessing           import normalization, cleaning, augmentation
 
 
 
@@ -10,190 +12,215 @@ method_names = ["ElasticNet", "SVR", "RandomForest", "XGBoost", "MLP", "kNN", "E
 
 
 
-def method_ElasticNet(X_train, X_test, y_train, y_test):
+def method_ElasticNet(X, y, **model_evaluation_kwargs):
     from sklearn.linear_model import ElasticNet
 
-    model = ElasticNet(alpha=0.0001, l1_ratio=0.5, max_iter=10000, random_state=42)
+    model = ElasticNet(
+        l1_ratio    =0.9,
+        random_state=1107
+    )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_SVR(X_train, X_test, y_train, y_test):
+def method_SVR(X, y, **model_evaluation_kwargs):
     from sklearn.svm         import SVR
     from sklearn.multioutput import MultiOutputRegressor
 
-    svr   = SVR(kernel='rbf')
+    svr = SVR(
+        kernel="rbf",
+        C=10.0,
+        epsilon=0.1,
+        gamma="scale"
+    )
     model = MultiOutputRegressor(svr)
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_SVR_ensemble(X_train, X_test, y_train, y_test):
+def method_SVR_ensemble(X, y, **model_evaluation_kwargs):
     from sklearn.svm import SVR
 
-    model = SVR(kernel='rbf')
+    model = SVR(
+        kernel ="rbf",
+        C      =10.0,
+        epsilon=0.1,
+        gamma  ="scale"
+    )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_RandomForest(X_train, X_test, y_train, y_test):
+def method_RandomForest(X, y, **model_evaluation_kwargs):
     from sklearn.ensemble import RandomForestRegressor
 
-    model = RandomForestRegressor(n_jobs=-1)
+    model = RandomForestRegressor(
+        n_estimators=500,
+        random_state=1107,
+    )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_XGBoost(X_train, X_test, y_train, y_test):
+def method_XGBoost(X, y, **model_evaluation_kwargs):
     from xgboost import XGBRegressor
 
-    model = XGBRegressor(n_jobs=-1)
+    model = XGBRegressor(
+        n_estimators =500,
+        learning_rate=0.1,
+        max_depth    =12,
+        subsample    =0.8,
+        random_state =67
+    )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_MLP(X_train, X_test, y_train, y_test):
+def method_MLP(X, y, **model_evaluation_kwargs):
     from sklearn.neural_network import MLPRegressor
 
-    params = {
-        'hidden_layer_sizes': (256, 128, 64, 32),
-        'max_iter': 500,
-        'random_state': 42,
-        'verbose': True,
-        'activation': 'relu',
-        'solver': 'adam',
-        'learning_rate': 'adaptive',
-        'learning_rate_init': 0.001,
-        'alpha': 0.0001,
-        'batch_size': 'auto',
-        'early_stopping': True,
-        'validation_fraction': 0.1,
-        'n_iter_no_change': 10,
-        'max_fun': 15000
-    }
+    model = MLPRegressor(
+        hidden_layer_sizes=(256, 128, 64, 32),
+        activation        ="relu",
+        solver            ="adam",
+        alpha             =0.0001,
+        learning_rate_init=0.01,
+        max_iter          =500,
+        early_stopping    =True,
+        random_state      =1107,
+    )
 
-    model = MLPRegressor(**params)
-
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_kNN(X_train, X_test, y_train, y_test):
+def method_kNN(X, y, **model_evaluation_kwargs):
     from sklearn.neighbors import KNeighborsRegressor
 
-    model = KNeighborsRegressor(n_neighbors=5, weights='uniform')
+    model = KNeighborsRegressor(
+        n_neighbors=5,
+        weights="uniform"
+    )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_ExtraTrees(X_train, X_test, y_train, y_test):
+def method_ExtraTrees(X, y, **model_evaluation_kwargs):
     from sklearn.ensemble import ExtraTreesRegressor
 
-    model = ExtraTreesRegressor(n_estimators=100, max_features='sqrt')
+    model = ExtraTreesRegressor(
+        n_estimators=500,
+        max_features=1,
+        random_state=1107
+    )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_GaussianProcess(X_train, X_test, y_train, y_test):
+def method_GaussianProcess(X, y, **model_evaluation_kwargs):
     from sklearn.gaussian_process import GaussianProcessRegressor
 
-    model = GaussianProcessRegressor(normalize_y=True)
+    model = GaussianProcessRegressor()
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def method_CatBoost(X_train, X_test, y_train, y_test, loss_function='MultiRMSE'):
+def method_CatBoost(X, y, loss_function='MultiRMSE', **model_evaluation_kwargs):
     from catboost import CatBoostRegressor
 
     model = CatBoostRegressor(
-        iterations=500,
-        learning_rate=0.03,
-        depth=6,
+        iterations   =300,
+        learning_rate=0.1,
+        depth        =8,
         loss_function=loss_function,
-        random_seed=42,
-        verbose=100
+        random_seed  =1107,
+        verbose      =0
     )
 
-    return model_evaluation(model, X_train, X_test, y_train, y_test)
+    return model_evaluation(model, X, y, **model_evaluation_kwargs)
 
 
 
-def model_evaluation(model, X_train, X_test, y_train, y_test):
-    """
-    model.fit(X_train, y_train)
-    y_pred = model.predict(X_test)
+def model_evaluation(model, X, y, with_normalization=False, quantity=0, bias=0):
+    X = np.asarray(X)
+    y = np.asarray(y)
 
-    score = []
-    score.append(r2_score(y_test, y_pred))
-    score.append(mean_absolute_error(y_test, y_pred))
-    score.append(mean_squared_error(y_test, y_pred) ** 0.5)
-    """
-    scoring = {
-        'r2': 'r2',
-        'mae': 'neg_mean_absolute_error',
-        'rmse': 'neg_root_mean_squared_error',
-    }
+    kf = KFold(n_splits=5, shuffle=True, random_state=1107)
 
-    res   = cross_validate(model, np.concatenate((X_train, X_test)), np.concatenate((y_train, y_test)), cv=10, scoring=scoring)
-    score = [
-        np.mean(res['test_r2']),
-        -np.mean(res['test_mae']),
-        -np.mean(res['test_rmse']),
-    ]
+    R2, MAE, RMSE = [], [], []
+
+    for train_idx, val_idx in kf.split(X):
+        X_train, X_val = X[train_idx], X[val_idx]
+        y_train, y_val = y[train_idx], y[val_idx]
+
+        if quantity > 0:
+            X_train, y_train = augmentation(X_train, y_train, quantity, bias)
+
+        if with_normalization:
+            X_train, X_val, y_train, y_val = normalization(X_train, X_val, y_train, y_val)
+
+        fold_model = clone(model)
+        fold_model.fit(X_train, y_train)
+        y_pred = fold_model.predict(X_val)
+
+        R2.append(r2_score(y_val, y_pred))
+        MAE.append(mean_absolute_error(y_val, y_pred))
+        RMSE.append(mean_squared_error(y_val, y_pred) ** 0.5)
+
+    score = [np.mean(R2), np.mean(MAE), np.mean(RMSE)]
 
     return score
 
 
 
-def all_methods(X_train, X_test, y_train, y_test):
+def all_methods(X, y, with_normalization):
+    model_evaluation_kwargs = {
+        'with_normalization': with_normalization
+    }
+
     scores = [
-        method_ElasticNet(X_train, X_test, y_train, y_test),
-        method_SVR(X_train, X_test, y_train, y_test),
-        method_RandomForest(X_train, X_test, y_train, y_test),
-        method_XGBoost(X_train, X_test, y_train, y_test),
-        method_MLP(X_train, X_test, y_train, y_test),
-        method_kNN(X_train, X_test, y_train, y_test),
-        method_ExtraTrees(X_train, X_test, y_train, y_test),
-        method_GaussianProcess(X_train, X_test, y_train, y_test),
-        method_CatBoost(X_train, X_test, y_train, y_test)
+        method_ElasticNet(X, y, **model_evaluation_kwargs),
+        method_SVR(X, y, **model_evaluation_kwargs),
+        method_RandomForest(X, y, **model_evaluation_kwargs),
+        method_XGBoost(X, y, **model_evaluation_kwargs),
+        method_MLP(X, y, **model_evaluation_kwargs),
+        method_kNN(X, y, **model_evaluation_kwargs),
+        method_ExtraTrees(X, y, **model_evaluation_kwargs),
+        method_GaussianProcess(X, y, **model_evaluation_kwargs),
+        method_CatBoost(X, y, **model_evaluation_kwargs)
     ]
 
     return scores
 
 
 
-def ensemble(method, X_train, X_test, y_train, y_test, with_normalization, quantity = 0, bias = 0):
+def ensemble(method, X, y, with_normalization, quantity=0, bias=0):
     if method == method_SVR:
         method = method_SVR_ensemble
 
-    R_2  = []
-    MAE  = []
-    RMSE = []
+    R_2, MAE, RMSE = [], [], []
 
-    for material_property in range(len(y_train[0])):
-        X_train_current, y_train_current = augmentation(X_train, y_train, quantity, bias, material_property)
-        X_test_current,  y_test_current  = cleaning(X_test, y_test, material_property)
+    for material_property in range(len(y[0])):
+        X_clean, y_clean = cleaning(X, y, material_property)
 
-        if with_normalization:
-            X_train_current, X_test_current, y_train_current, y_test_current = normalization(X_train_current, X_test_current, y_train_current, y_test_current)
+        model_evaluation_kwargs = {
+            'with_normalization': with_normalization,
+            'quantity': quantity,
+            'bias': bias,
+        }
 
-        X_train_current = np.array(X_train_current)
-        X_test_current  = np.array(X_test_current)
-        y_train_current = np.array(y_train_current)
-        y_test_current  = np.array(y_test_current)
+        if method == method_CatBoost:
+            model_evaluation_kwargs['loss_function'] = 'RMSE'
 
-        if method != method_CatBoost:
-            score = method(X_train_current, X_test_current, y_train_current, y_test_current)
-        else:
-            score = method(X_train_current, X_test_current, y_train_current, y_test_current, "RMSE")
+        score = method(X_clean, y_clean, **model_evaluation_kwargs)
 
         R_2.append(score[0])
         MAE.append(score[1])

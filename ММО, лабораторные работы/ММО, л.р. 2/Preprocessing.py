@@ -5,7 +5,6 @@ import pandas as pd
 
 from pymatgen.core                    import Element, Composition
 from sklearn.preprocessing            import StandardScaler
-from sklearn.model_selection          import train_test_split
 from matminer.featurizers.composition import ElementProperty, Meredig
 
 
@@ -18,7 +17,6 @@ def loading_data(path, compounds_range, properties_range, variant, modification 
     properties = pd.read_excel(path, usecols=properties_range)
     properties = properties.values.tolist()
     properties = np.array(properties)
-
 
     if modification is not None:
         compounds_names = pd.read_excel(path, nrows=0, usecols=compounds_range)
@@ -34,16 +32,9 @@ def loading_data(path, compounds_range, properties_range, variant, modification 
         feat.set_n_jobs(1)
         modifications = feat.featurize_many(compositions, ignore_errors=True)
 
-        #compounds = np.array(modifications)
         compounds = np.hstack([compounds, modifications])
 
-
-    X_train, X_test, y_train, y_test = train_test_split(
-        compounds, properties,
-        test_size=0.2,
-        random_state=1107)
-
-    return X_train, X_test, y_train, y_test
+    return compounds, properties
 
 
 
@@ -88,8 +79,8 @@ def normalization(X_train, X_test, y_train, y_test):
         y_train = scaler_Y.fit_transform(y_train.reshape(-1, 1)).ravel()
         y_test  = scaler_Y.transform(y_test.reshape(-1, 1)).ravel()
     else:
-        y_train  = scaler_Y.fit_transform(y_train)
-        y_test   = scaler_Y.transform(y_test)
+        y_train = scaler_Y.fit_transform(y_train)
+        y_test  = scaler_Y.transform(y_test)
 
     return X_train, X_test, y_train, y_test
 
@@ -108,25 +99,20 @@ def cleaning(X, y, material_property):
 
 
 
-def augmentation(X, y, quantity, bias, material_property):
-    X_current, y_current = cleaning(X, y, material_property)
-    X_aug,     y_aug     = X_current.copy(), y_current.copy()
+def augmentation(X, y, quantity, bias):
+    X_aug, y_aug = list(X.copy()), list(y.copy())
 
     while len(X_aug) < quantity:
-        material  = random.randint(0, len(X_current) - 1)
-        x_current = X_current[material].copy()
+        material  = random.randint(0, len(X) - 1)
+        x_current = X[material].copy()
 
         sample = []
         for i in range(len(x_current)):
             if x_current[i] > bias:
                 sample.append(i)
 
-        if len(sample) >= 6:
-            number_of_changes = 6
-        elif len(sample) >= 4:
-            number_of_changes = 4
-        elif len(sample) >= 2:
-            number_of_changes = 2
+        if len(sample) > 1:
+            number_of_changes = len(sample) // 2 * 2
         else:
             continue
 
@@ -138,6 +124,6 @@ def augmentation(X, y, quantity, bias, material_property):
                 x_current[changes[change]] -= bias
 
         X_aug.append(x_current)
-        y_aug.append(y_current[material])
+        y_aug.append(y[material])
 
-    return X_aug, y_aug
+    return np.array(X_aug), np.array(y_aug)
